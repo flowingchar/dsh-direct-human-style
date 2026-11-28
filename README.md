@@ -50,6 +50,7 @@ codex plugin add direct-human-style --marketplace direct-human-style
 node ~/.codex/plugins/cache/direct-human-style/direct-human-style/0.1.5/scripts/install-hook.mjs
 ```
 
+注意Windows环境最后一行需要使用`C:\Users\Username`的绝对路径
 之后在 **Settings → Hooks** 审阅并信任 hook。Codex 桌面版和 CLI 可运行这套本地常驻约束；ChatGPT 的公开目录安装不执行本地 SessionStart hook，只能按需使用写作 skill。
 
 `humanize-writing` skill 提供按需审稿流程；稿件扫描与规则查询命令也包含在插件里。若从仓库 checkout 后本地安装，可把上面脚本路径替换为 `node codex-plugin/scripts/install-hook.mjs`。
