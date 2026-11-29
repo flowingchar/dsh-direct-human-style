@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 
 const pluginRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const hookScript = join(pluginRoot, 'scripts', 'session_start.mjs')
+const hookScript = join(pluginRoot, 'hooks', 'session_start.mjs')
 const codexHome = process.env.CODEX_HOME || join(homedir(), '.codex')
 const configPath = join(codexHome, 'hooks.json')
 const command = `node "${hookScript}"`

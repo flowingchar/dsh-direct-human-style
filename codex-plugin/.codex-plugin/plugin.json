@@ -1,6 +1,6 @@
 {
   "name": "direct-human-style",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "常驻直白文风约束，并提供中文与英文稿件的按需审阅工具。",
   "skills": "./skills/",
   "interface": {

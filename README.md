@@ -47,7 +47,7 @@ dsh plugin --profile desktop add "link:D:\path\to\dsh-direct-human-style"
 ```bash
 codex plugin marketplace add https://github.com/flowingchar/dsh-direct-human-style.git
 codex plugin add direct-human-style --marketplace direct-human-style
-node ~/.codex/plugins/cache/direct-human-style/direct-human-style/0.1.5/scripts/install-hook.mjs
+node ~/.codex/plugins/cache/direct-human-style/direct-human-style/0.1.6/scripts/install-hook.mjs
 ```
 
 注意Windows环境最后一行需要使用`C:\Users\Username`的绝对路径
