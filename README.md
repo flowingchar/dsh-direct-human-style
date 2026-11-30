@@ -1,8 +1,8 @@
 # dsh-direct-human-style
 
-常驻文风约束插件，给 DeepSeek Harness 用。一轮对话开始时把一份直白文风契约写进系统提示词，并配两个按需调用的工具：一个扫描稿子，一个查清单全文。
+常驻文风约束插件，给 DeepSeek Harness 用。一轮对话开始时把一份直白文风契约写进系统提示词，并配三个按需调用的工具：一个扫描稿子，一个查腔调清单，一个取长篇写作规则。
 
-An always-on prose contract for DeepSeek Harness: one system-prompt section applied to every turn, plus `humanize_check` (pattern and rhythm scan) and `humanize_rules` (the long-form lists, pulled only when needed). Zero runtime dependencies.
+An always-on prose contract for DeepSeek Harness: one system-prompt section applied to every turn, plus `humanize_check` (pattern and rhythm scan), `humanize_rules` (the long-form lists) and `writing_rules` (the explanatory-writing standard), the latter two pulled only when needed. Zero runtime dependencies.
 
 ## 为什么常驻而不是按需
 
@@ -25,6 +25,20 @@ An always-on prose contract for DeepSeek Harness: one system-prompt section appl
 | `deepseek` | DeepSeek 腔调 20 条（中文模型特征） |
 | `checkpoints` | A–F 31 个检查点，改别人稿子时用 |
 | `all` | 四份拼接 |
+
+**`writing_rules`。** 长篇说明文的写作标准，24 条编号规则，每条带 ✗/✓ 对照示例，按章节取回：
+
+| part | 内容 |
+| --- | --- |
+| `intro` | 适用范围（哪些文字受约束） |
+| `overview` | 总纲 |
+| `sentences` | 一、句子（规则 1–10） |
+| `cohesion` | 二、句与句、段与段（11–16） |
+| `content` | 三、写什么，不写什么（17–22） |
+| `rewrite` | 四、改写已有文稿时（23–24） |
+| `all` | 全文，15071 字符 |
+
+这份规则进的是工具，不是常驻提示词。原因是它按「一次写作任务」设计：全文一万五千字符，作者也明确不建议塞进 system prompt——它的豁免条款和逐条自查会让每轮对话都背上写作任务的框架。写报告、讲稿、论文、技术文档时按章节拉取，改完再拉 `rewrite` 一节对照。
 
 ## 安装
 
@@ -76,9 +90,11 @@ node codex-plugin/scripts/rules.mjs checkpoints
 ## 目录
 
 ```
-index.js          插件入口：注册提示词段与两个工具
+index.js          插件入口：注册提示词段与三个工具
 prompt.js         DSH 常驻提示词文本
 rules.js          DSH 四份清单全文（硬编码，不读 markdown）
+writing.js        DSH 长篇写作规则分节（由 scripts/build-writing.mjs 生成）
+writing-rules.zh.md  上游规则原文，逐字保留
 analyze.js        DSH 扫描器：正则规则 + 统计指标
 codex-plugin/     独立 Codex 插件包（提示词、规则、hook、skill、命令）
 locale/{en,zh}.json  插件列表里的标题与描述
@@ -93,20 +109,25 @@ selftest.mjs      开发自测，不随包发布
 node selftest.mjs
 ```
 
-跑脏中文、干净中文、英文三组样本，加四份清单长度检查。
+跑脏中文、干净中文、英文三组样本，加四份清单与写作规则各节的长度检查。
 
 ## 规则来源
 
 - A–F 31 个检查点来自 [Humanizer-zh](https://github.com/op7418/Humanizer-zh)（MIT，Copyright (c) 2026 歸藏），本插件把它的编辑逻辑提炼成常驻契约。
 - GPT 腔调清单依据 [Wikipedia:Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing)。
 - DeepSeek 与中文腔调清单依据 [中文维基：AI生成文的特征](https://zh.wikipedia.org/wiki/Wikipedia:AI%E7%94%9F%E6%88%90%E6%96%87%E7%9A%84%E7%89%B9%E5%BE%B5)，并参考中文写作社区对「AI 味」的归纳。
+- 长篇写作规则来自 [starx237/readable-ai-writing](https://github.com/starx237/readable-ai-writing)（CC BY 4.0，作者 starx237），`writing-rules.zh.md` 为逐字副本，未做改写，只按 `##` 标题切成 `writing.js` 的分节。
 
 ## 实现说明
 
 零依赖。刻意不 import `@deepseek-ai/dsh-tools`：以 link 方式安装的 bundle 没有自己的 `node_modules`，裸导入宿主包会抛 `ERR_MODULE_NOT_FOUND`，而且失败是静默的——工具不注册、插件不报错。`index.js` 里的 `makeTool` 自己做了参数校验，覆盖 `required` / `string` / `integer` / `array` / `enum`。
 
+`rules.js` 是硬编码文本，与上游 markdown 分开维护。改了清单要同步到 `rules.js`，`selftest.mjs` 打印的四份字符数用来发现漏同步。`writing.js` 由 `scripts/build-writing.mjs` 从 `writing-rules.zh.md` 生成，换上游版本时重跑脚本，别手改。
+
 DSH 插件继续从根目录的 `prompt.js`、`rules.js` 和 `analyze.js` 加载原有实现。Codex 插件在 `codex-plugin/` 内维护独立副本，互不覆盖入口和打包配置。
 
 ## 许可
 
-MIT。上游 Humanizer-zh 同为 MIT，版权归 歸藏；见 [LICENSE](LICENSE)。
+代码 MIT；上游 Humanizer-zh 同为 MIT，版权归 歸藏；见 [LICENSE](LICENSE)。
+
+`writing-rules.zh.md`、`writing.js` 中的规则文本来自 starx237/readable-ai-writing，按 CC BY 4.0 使用，未修改，完整许可文本见 [LICENSE-CC-BY-4.0.txt](LICENSE-CC-BY-4.0.txt)。

@@ -4,8 +4,9 @@
  * Two surfaces:
  *   1. an always-on system-prompt section (order 100) carrying the
  *      direct-human-style constraint, so every reply is held to it;
- *   2. two agent tools — humanize_check (pattern + statistics scan) and
- *      humanize_rules (long-form references pulled on demand).
+ *   2. three agent tools — humanize_check (pattern + statistics scan),
+ *      humanize_rules (long-form lists) and writing_rules (the long-form
+ *      explanatory-writing standard), the last two pulled on demand.
  *
  * The style section is deliberately short: it is paid for on every request,
  * so the 31 checkpoint details live behind humanize_rules instead.
@@ -20,6 +21,7 @@
 import { STYLE_PROMPT, STYLE_SECTION_NAME, STYLE_SECTION_ORDER } from './prompt.js'
 import { analyze } from './analyze.js'
 import { INDEX, PARTS, lookup } from './rules.js'
+import { WRITING_INDEX, WRITING_PARTS, writingLookup } from './writing.js'
 
 /** Stable cordis plugin name. */
 export const name = 'direct-human-style'
@@ -166,7 +168,7 @@ function humanizeRulesTool() {
       '取回 direct-human-style 的细则文本：direct 全局直白风格、gpt 英文模型腔调清单、' +
       'deepseek 中文模型腔调清单、checkpoints 编辑已有文本用的 31 个检查点。' +
       `未指定 part 时返回全部。${INDEX}` +
-      'Triggers: 文风规则, 怎么改写, AI 腔清单, humanizer 细则.',
+      'Triggers: 文风规则, 怎么改写, AI 腔清单, humanizer 细则. 写长篇说明文时改用 writing_rules。',
     parameters: {
       type: 'object',
       properties: {
@@ -190,9 +192,42 @@ function humanizeRulesTool() {
   })
 }
 
+/** The long-form writing standard. */
+function writingRulesTool() {
+  return makeTool({
+    name: 'writing_rules',
+    description:
+      '取回《自然语言写作规则》的分节或全文：给人读的说明性文字（汇报、教材、讲义、讲稿、论文、报告、技术文档）的写作标准，' +
+      '24 条编号规则，每条附 ✗/✓ 对照示例，按句子、句段衔接、写什么、改写已有文稿分组。' +
+      '写或改长文前按需拉取对应分节，不要整份塞进上下文。' +
+      `未指定 part 时返回全文。${WRITING_INDEX}` +
+      'Triggers: 长文写作, 写报告, 写讲稿, 写文档, 润色长文, 让文章可读.',
+    parameters: {
+      type: 'object',
+      properties: {
+        part: {
+          type: 'string',
+          enum: WRITING_PARTS,
+          description: '要取回的部分，默认 all',
+        },
+      },
+    },
+    render: renderRules,
+    timeoutMs: 15_000,
+    async execute(args) {
+      const part = args.part ?? 'all'
+      const markdown = writingLookup(part)
+      if (markdown === null) {
+        return { ok: false, error: `未知的 part：${part}。可用：${WRITING_PARTS.join(' / ')}` }
+      }
+      return { ok: true, part, chars: markdown.length, markdown }
+    },
+  })
+}
+
 /** All tools this plugin contributes. */
 export function humanizerTools() {
-  return [humanizeCheckTool(), humanizeRulesTool()]
+  return [humanizeCheckTool(), humanizeRulesTool(), writingRulesTool()]
 }
 
 /** Mount the style constraint and the tools. */

@@ -5,6 +5,7 @@
 
 import { analyze } from './analyze.js'
 import { lookup, PARTS } from './rules.js'
+import { WRITING_PARTS, writingLookup } from './writing.js'
 
 const polluted = `值得注意的是，这是一个很好的问题。随着人工智能技术的不断发展，我们的产品全方位赋能业务。
 
@@ -38,6 +39,12 @@ for (const part of PARTS) {
   console.log(part.padEnd(12), md ? `${md.length} chars` : 'MISSING')
 }
 
+console.log('\n--- writing rules ---')
+for (const part of WRITING_PARTS) {
+  const md = writingLookup(part)
+  console.log(part.padEnd(12), md ? `${md.length} chars` : 'MISSING')
+}
+
 const problems = []
 if (report.verdict === 'clean') problems.push('polluted sample judged clean')
 if (!report.groups['套话收尾']) problems.push('no 套话收尾 group')
@@ -45,6 +52,8 @@ if (!report.groups['平行否定']) problems.push('no 平行否定 group')
 if (cleanReport.hitCount > 2) problems.push('clean sample over-flagged')
 if (!en.groups['English']) problems.push('english rules did not fire')
 for (const part of PARTS) if (!lookup(part)) problems.push(`missing rules part ${part}`)
+for (const part of WRITING_PARTS) if (!writingLookup(part)) problems.push(`missing writing part ${part}`)
+if (writingLookup('all').length < 15000) problems.push('writing rules text looks truncated')
 
 console.log('\nproblems:', problems.length === 0 ? 'none' : problems)
 process.exitCode = problems.length === 0 ? 0 : 1
