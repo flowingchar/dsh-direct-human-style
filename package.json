@@ -32,6 +32,10 @@
   "engines": {
     "node": ">=20"
   },
+  "scripts": {
+    "test": "node selftest.mjs && node scripts/smoke.mjs",
+    "build:writing": "node scripts/build-writing.mjs"
+  },
   "keywords": [
     "dsh",
     "dsh-plugin",

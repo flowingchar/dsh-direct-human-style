@@ -11,6 +11,7 @@ import fs from 'node:fs'
 
 const SRC = new URL('../writing-rules.zh.md', import.meta.url)
 const OUT = new URL('../writing.js', import.meta.url)
+const CODEX_OUT = new URL('../codex-plugin/writing.js', import.meta.url)
 
 /** Heading text → export key. Anything else aborts the build. */
 const KEYS = {
@@ -93,4 +94,5 @@ export function writingLookup(part) {
 `
 
 fs.writeFileSync(OUT, out, 'utf8')
-console.log(`writing.js: ${sections.length + 2} parts, ${out.length} chars`)
+fs.writeFileSync(CODEX_OUT, out, 'utf8')
+console.log(`writing.js: ${sections.length + 2} parts, ${out.length} chars (root + codex-plugin)`)

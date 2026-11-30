@@ -110,10 +110,12 @@ selftest.mjs      开发自测，不随包发布
 ## 自测
 
 ```bash
-node selftest.mjs
+npm test
 ```
 
-跑脏中文、干净中文、英文三组样本，加四份清单与写作规则各节的长度检查。
+`selftest.mjs` 跑脏中文、干净中文、英文三组样本，检查四份清单与写作规则各节长度，并比对 `codex-plugin/` 下 `analyze.js`、`rules.js`、`prompt.js`、`writing.js` 四份副本与根目录是否一致。`scripts/smoke.mjs` 用管道实跑 Codex 的 `check.mjs`、`writing.mjs`、`rules.mjs`，覆盖正常输入、空输入与非法参数。
+
+`selftest.mjs` 也可以单独跑：`node selftest.mjs`。
 
 ## 规则来源
 
@@ -130,7 +132,7 @@ node selftest.mjs
 
 零依赖。刻意不 import `@deepseek-ai/dsh-tools`：以 link 方式安装的 bundle 没有自己的 `node_modules`，裸导入宿主包会抛 `ERR_MODULE_NOT_FOUND`，而且失败是静默的——工具不注册、插件不报错。`index.js` 里的 `makeTool` 自己做了参数校验，覆盖 `required` / `string` / `integer` / `array` / `enum`。
 
-`rules.js` 是硬编码文本，与上游 markdown 分开维护。改了清单要同步到 `rules.js`，`selftest.mjs` 打印的四份字符数用来发现漏同步。`writing.js` 由 `scripts/build-writing.mjs` 从 `writing-rules.zh.md` 生成，换上游版本时重跑脚本，别手改。
+`rules.js` 是硬编码文本，与上游 markdown 分开维护。改了清单要同步到 `rules.js`，`selftest.mjs` 打印的四份字符数用来发现漏同步。`writing.js` 由 `scripts/build-writing.mjs` 从 `writing-rules.zh.md` 生成，根目录和 `codex-plugin/` 两份一次写出，换上游版本时重跑脚本，别手改。四份共享文件（含 `analyze.js`、`rules.js`、`prompt.js`）的副本一致性由 `npm test` 检查。
 
 DSH 插件继续从根目录的 `prompt.js`、`rules.js` 和 `analyze.js` 加载原有实现。Codex 插件在 `codex-plugin/` 内维护独立副本，互不覆盖入口和打包配置。
 

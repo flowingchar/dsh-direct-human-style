@@ -1,4 +1,3 @@
-import { readFile } from 'node:fs/promises'
 import { analyze } from '../analyze.js'
 
 const langArg = process.argv.find(arg => arg.startsWith('--lang='))
@@ -8,7 +7,14 @@ if (!['auto', 'zh', 'en'].includes(lang)) {
   process.exit(2)
 }
 
-const input = await readFile(0, 'utf8')
+if (process.stdin.isTTY) {
+  process.stderr.write('请通过标准输入传入要检查的文本。\n')
+  process.exit(2)
+}
+
+const chunks = []
+for await (const chunk of process.stdin) chunks.push(chunk)
+const input = Buffer.concat(chunks).toString('utf8')
 if (!input.trim()) {
   process.stderr.write('请通过标准输入传入要检查的文本。\n')
   process.exit(2)

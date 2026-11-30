@@ -7,6 +7,7 @@ import { analyze } from './analyze.js'
 import { lookup, PARTS } from './rules.js'
 import { WRITING_PARTS, writingLookup } from './writing.js'
 import { STYLE_PROMPT, WRITING_PROMPT } from './prompt.js'
+import fs from 'node:fs'
 
 const polluted = `值得注意的是，这是一个很好的问题。随着人工智能技术的不断发展，我们的产品全方位赋能业务。
 
@@ -58,6 +59,11 @@ if (writingLookup('all').length < 15000) problems.push('writing rules text looks
 if (STYLE_PROMPT.length < 1000) problems.push('style prompt looks truncated')
 if (WRITING_PROMPT.length < 400) problems.push('resident writing contract looks truncated')
 if (!STYLE_PROMPT.includes('writing_rules')) problems.push('style prompt lost its writing_rules pointer')
+
+const read = name => fs.readFileSync(new URL(name, import.meta.url), 'utf8').replace(/\r\n/g, '\n')
+for (const file of ['analyze.js', 'rules.js', 'prompt.js', 'writing.js']) {
+  if (read(file) !== read(`codex-plugin/${file}`)) problems.push(`codex-plugin/${file} is out of sync with ${file}`)
+}
 
 console.log('\nproblems:', problems.length === 0 ? 'none' : problems)
 process.exitCode = problems.length === 0 ? 0 : 1
