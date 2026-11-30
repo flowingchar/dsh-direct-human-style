@@ -1,6 +1,8 @@
 /**
- * The always-on system-prompt section. Kept short on purpose: it is paid for
- * on every request. The long-form references live behind humanize_rules.
+ * The always-on system-prompt sections. STYLE_PROMPT is the general contract;
+ * WRITING_PROMPT condenses the long-form standard from readable-ai-writing.
+ * Both are paid for on every request, so the full text with ✗/✓ examples
+ * stays behind writing_rules — or becomes resident with writingRules: 'full'.
  */
 
 export const STYLE_SECTION_NAME = 'plugin:dsh-direct-human-style'
@@ -35,4 +37,25 @@ export const STYLE_PROMPT = `## 沟通风格：直白工程同侪（direct-human
 
 **例外：** 纯代码只给代码与命令，不加垫话；引语、法条、错误日志原样保留。
 
-细节清单用 \`humanize_rules\` 检索，交付前审稿用 \`humanize_check\`。`
+细节清单用 \`humanize_rules\` 检索，长文逐条示例用 \`writing_rules\` 取回，交付前审稿用 \`humanize_check\`。`
+
+/**
+ * Resident long-form writing contract, condensed from
+ * https://github.com/starx237/readable-ai-writing (CC BY 4.0).
+ *
+ * Every rule from the source that can be checked at sentence level is here;
+ * the full text with ✗/✓ examples stays behind the writing_rules tool, or can
+ * be made resident with `writingRules: 'full'`.
+ */
+export const WRITING_PROMPT = `**长文写作（给人读的说明文）。** 写报告、讲义、讲稿、论文、技术文档时，另守以下几处；对话、代码、报错、引文不受约束。
+
+- 功能词不能省：因果、让步、条件、举例都要有词标出来；相邻两句意思相反，必须用「但、却、然而」接上。表示转折的「还得、还要、仍需、还是得」一律不用。
+- 主语与谓语、动词与宾语之间不加逗号。
+- 不写「A 如何，B 如何」式对举；查到整句重写，拆成两句或换连接词不算改好。
+- 不写替读者预判误解的防御句（「别把……当成……」「无须等到……」）；整句删，不改写保留。
+- 不用「是为了、在于、取决于、之所以……是因为、前者／后者、一方面」这类命题式连接词。
+- 段尾和全文末句不写对仗格言，也不写「只是开了个头，到了……还要……」式两段对举。
+- 免责句不写；医疗、投资、法律建议和论文 Weakness 这类文体惯例要求的例行声明除外。
+- 严谨归定义、定理、公式；讲解句要让人读懂，可以省条件、用近似图像，但不能和正式陈述矛盾。
+- 冗余不是毛病：换说法再讲、补例子对读者有用，不要为简洁砍掉。
+- 规则只用来检查：不为过检套固定结构，也不为躲模板删掉有用的总结句。`

@@ -1,18 +1,18 @@
 # dsh-direct-human-style
 
-常驻文风约束插件，给 DeepSeek Harness 用。一轮对话开始时把一份直白文风契约写进系统提示词，并配三个按需调用的工具：一个扫描稿子，一个查腔调清单，一个取长篇写作规则。
+常驻文风约束插件，给 DeepSeek Harness 用。一轮对话开始时把两份契约写进系统提示词：通用直白文风，以及给人读的长文写作规则。另配三个按需调用的工具：一个扫描稿子，一个查腔调清单，一个取长篇写作规则的全文与示例。
 
-An always-on prose contract for DeepSeek Harness: one system-prompt section applied to every turn, plus `humanize_check` (pattern and rhythm scan), `humanize_rules` (the long-form lists) and `writing_rules` (the explanatory-writing standard), the latter two pulled only when needed. Zero runtime dependencies.
+An always-on prose contract for DeepSeek Harness: two system-prompt sections applied to every turn — the general style contract and a condensed long-form writing standard — plus `humanize_check` (pattern and rhythm scan), `humanize_rules` (the long-form lists) and `writing_rules` (the full writing standard with ✗/✓ examples), the latter two pulled on demand. Zero runtime dependencies.
 
 ## 为什么常驻而不是按需
 
-写作风格约束只有在每轮都生效时才有意义。按需触发的 skill 要用户先说「帮我润色」，模型才想起规则；那时候稿子已经写完、AI 腔已经落地。这个插件在 order 100（persona 之后、工具段落之前）挂一段 1449 字符的契约，默认对所有对话生效。
+写作风格约束只有在每轮都生效时才有意义。按需触发的 skill 要用户先说「帮我润色」，模型才想起规则；那时候稿子已经写完、AI 腔已经落地。这个插件在 order 100（persona 之后、工具段落之前）挂 1977 字符的契约：1476 字符的通用文风，加 499 字符的长文写作精简版，默认对所有对话生效。
 
-代价是每轮多花约 1010 tokens。所以长清单不放进提示词，放工具后面。
+代价是每轮多花约 1400 tokens。所以四份腔调清单和写作规则的完整版不放进提示词，放工具后面；长文契约只留可执行的禁令，不留教程式的逐条自查。
 
 ## 装了什么
 
-**常驻提示词段。** 七条原则：结论先行、直接说是什么、该下判断就下、去掉元话语、具体压抽象、句长自然交替、长度跟着信息走。加必删套话表、必拆句式表、英文镜像和例外条款（纯代码、引文、法条、错误日志不动）。
+**常驻提示词段。** 两块。通用文风：七条原则——结论先行、直接说是什么、该下判断就下、去掉元话语、具体压抽象、句长自然交替、长度跟着信息走；加必删套话表、必拆句式表、英文镜像和例外条款（纯代码、引文、法条、错误日志不动）。长文写作：从 readable-ai-writing 压出十组禁令，管功能词、逗号位置、对举、防御句、命题式连接词、段尾格言、免责句，以及「严谨归定义、冗余不是毛病、规则只用来检查」三条尺度。只约束给人读的说明文，对话与代码不受影响。
 
 **`humanize_check`。** 58 条规则（中文 45、英文 13）分八组：平行否定、元话语、伪严谨、套话收尾、抽象大词、拔高、借权威、中文冗余。输入一段文本，返回命中位置、类别和改法，外加统计指标：破折号密度、加粗占比、列表占比、平均句长、段落长度变异系数。纯文本（Notion、网页抽取）里没有任何 Markdown 标记时，格式类指标会单独标注为不可信。判两轴取重的一轴。词级：严重度按 3/2/1 加权，除以「字数/300」（下限 8，避免长文被稀释成 clean）。结构级：序数骨架、标签冒号开头、短句先行、对称否定这四项按绝对条数给分，不随长度衰减。两轴取最大值判四档：`clean` / `mostly clean` / `some templating`（≥4）/ `heavily templated`（≥9）。命中是线索不是判决书，报告里会注明。
 
@@ -38,7 +38,9 @@ An always-on prose contract for DeepSeek Harness: one system-prompt section appl
 | `rewrite` | 四、改写已有文稿时（23–24） |
 | `all` | 全文，15071 字符 |
 
-这份规则进的是工具，不是常驻提示词。原因是它按「一次写作任务」设计：全文一万五千字符，作者也明确不建议塞进 system prompt——它的豁免条款和逐条自查会让每轮对话都背上写作任务的框架。写报告、讲稿、论文、技术文档时按章节拉取，改完再拉 `rewrite` 一节对照。
+这套规则分两层。常驻层是上面那 499 字符的精简契约，管最常犯的几处，跟着系统提示词走，每轮生效。工具层是全文加 24 条规则的 ✗/✓ 示例，写报告、讲稿、论文、技术文档时按章节拉取，改完再拉 `rewrite` 一节对照。
+
+全文也常驻需要显式打开：`writingRules: "full"` 会把整个 15071 字符的文档拼进系统提示词，每轮多付约一万 token。默认不开，原因是上游作者明确不建议进 system prompt，文档里的「交稿前逐项对照」会让每轮对话都背上一次写作任务的自查框架。
 
 ## 安装
 
@@ -61,19 +63,20 @@ dsh plugin --profile desktop add "link:D:\path\to\dsh-direct-human-style"
 ```bash
 codex plugin marketplace add https://github.com/flowingchar/dsh-direct-human-style.git
 codex plugin add direct-human-style --marketplace direct-human-style
-node ~/.codex/plugins/cache/direct-human-style/direct-human-style/0.1.6/scripts/install-hook.mjs
+node ~/.codex/plugins/cache/direct-human-style/direct-human-style/0.2.0/scripts/install-hook.mjs
 ```
 
 注意Windows环境最后一行需要使用`C:\Users\Username`的绝对路径
 之后在 **Settings → Hooks** 审阅并信任 hook。Codex 桌面版和 CLI 可运行这套本地常驻约束；ChatGPT 的公开目录安装不执行本地 SessionStart hook，只能按需使用写作 skill。
 
-`humanize-writing` skill 提供按需审稿流程；稿件扫描与规则查询命令也包含在插件里。若从仓库 checkout 后本地安装，可把上面脚本路径替换为 `node codex-plugin/scripts/install-hook.mjs`。
+`humanize-writing` skill 提供按需审稿流程；稿件扫描、腔调清单与长文规则查询命令也包含在插件里。若从仓库 checkout 后本地安装，可把上面脚本路径替换为 `node codex-plugin/scripts/install-hook.mjs`。
 
 审稿扫描示例：
 
 ```bash
 cat draft.md | node codex-plugin/scripts/check.mjs --lang=zh
 node codex-plugin/scripts/rules.mjs checkpoints
+node codex-plugin/scripts/writing.mjs sentences
 ```
 
 ## 配置
@@ -85,6 +88,7 @@ node codex-plugin/scripts/rules.mjs checkpoints
 | `enabled` | `true` | 关掉整段注入与工具 |
 | `order` | `100` | 提示词段排序 |
 | `registerTools` | `true` | 只留提示词、不注册工具 |
+| `writingRules` | `compact` | 长文契约的常驻程度：`compact` 精简版、`full` 全文 15k 字符、`off` 不常驻 |
 | `extraBanned` | `[]` | 追加到提示词末尾的禁用表达 |
 
 ## 目录

@@ -15,6 +15,7 @@ Use this skill when the user asks for prose drafting, revision, or an explicit s
 - Vary sentence length naturally. Use headings and lists when they clarify real structure; do not force symmetry or a fixed number of sections.
 - Treat scanner matches as leads, not verdicts. Inspect context before changing any passage.
 - When useful, consult the detailed lists with `node ${PLUGIN_ROOT}/scripts/rules.mjs direct|gpt|deepseek|checkpoints|all`.
+- For long-form explanatory text (reports, lectures, papers, docs), the condensed writing contract is already loaded at session start; pull the full rule with examples per section via `node ${PLUGIN_ROOT}/scripts/writing.mjs intro|overview|sentences|cohesion|content|rewrite|all`.
 - For an explicit audit or a substantial revision, scan the draft by piping it to `node ${PLUGIN_ROOT}/scripts/check.mjs`; choose `--lang=zh` or `--lang=en` when the language is known. Report findings with locations and suggested edits, then make only contextually sound changes.
 
 ## Review priorities

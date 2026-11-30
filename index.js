@@ -3,13 +3,14 @@
  *
  * Two surfaces:
  *   1. an always-on system-prompt section (order 100) carrying the
- *      direct-human-style constraint, so every reply is held to it;
+ *      direct-human-style constraint plus the condensed long-form writing
+ *      standard, so every reply is held to both;
  *   2. three agent tools — humanize_check (pattern + statistics scan),
  *      humanize_rules (long-form lists) and writing_rules (the long-form
- *      explanatory-writing standard), the last two pulled on demand.
+ *      standard with ✗/✓ examples), the last two pulled on demand.
  *
- * The style section is deliberately short: it is paid for on every request,
- * so the 31 checkpoint details live behind humanize_rules instead.
+ * The resident writing text is the condensed contract; `writingRules: 'full'`
+ * makes the complete 15k-character standard resident instead.
  *
  * Dependency note: the tool objects are built here instead of through
  * `@deepseek-ai/dsh-tools`. A linked (unbuilt) bundle has no node_modules of
@@ -18,10 +19,10 @@
  * Schema and wraps `execute` with argument validation — both are done below.
  */
 
-import { STYLE_PROMPT, STYLE_SECTION_NAME, STYLE_SECTION_ORDER } from './prompt.js'
+import { STYLE_PROMPT, STYLE_SECTION_NAME, STYLE_SECTION_ORDER, WRITING_PROMPT } from './prompt.js'
 import { analyze } from './analyze.js'
 import { INDEX, PARTS, lookup } from './rules.js'
-import { WRITING_INDEX, WRITING_PARTS, writingLookup } from './writing.js'
+import { ALL as WRITING_ALL, WRITING_INDEX, WRITING_PARTS, writingLookup } from './writing.js'
 
 /** Stable cordis plugin name. */
 export const name = 'direct-human-style'
@@ -34,13 +35,25 @@ const DEFAULTS = {
   order: STYLE_SECTION_ORDER,
   registerTools: true,
   extraBanned: [],
+  /** 'compact' (default) | 'full' | 'off' — how much writing standard stays resident. */
+  writingRules: 'compact',
+}
+
+/** Resident long-form writing text for the configured mode. */
+function writingSection(mode) {
+  if (mode === 'off' || mode === false) return ''
+  if (mode === 'full') return WRITING_ALL
+  return WRITING_PROMPT
 }
 
 /** Compose the section text: the fixed prompt plus any user additions. */
 function buildPrompt(config) {
   const extra = Array.isArray(config.extraBanned) ? config.extraBanned.filter(Boolean) : []
-  if (extra.length === 0) return STYLE_PROMPT
-  return `${STYLE_PROMPT}\n\n**用户追加的禁用表达：** ${extra.join(' / ')}`
+  const blocks = [STYLE_PROMPT]
+  const writing = writingSection(config.writingRules)
+  if (writing) blocks.push(writing)
+  if (extra.length > 0) blocks.push(`**用户追加的禁用表达：** ${extra.join(' / ')}`)
+  return blocks.join('\n\n')
 }
 
 /** One text content block. */

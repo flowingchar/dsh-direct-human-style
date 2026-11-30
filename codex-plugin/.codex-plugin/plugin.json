@@ -1,12 +1,12 @@
 {
   "name": "direct-human-style",
-  "version": "0.1.6",
-  "description": "常驻直白文风约束，并提供中文与英文稿件的按需审阅工具。",
+  "version": "0.2.0",
+  "description": "常驻直白文风约束与长文写作契约，并提供中文与英文稿件的按需审阅工具。",
   "skills": "./skills/",
   "interface": {
     "displayName": "直白文风",
     "shortDescription": "每轮采用直白、具体的表达",
-    "longDescription": "在每次 Codex 会话开始时载入直白文风约束，并按需审阅中文或英文稿件。",
+    "longDescription": "在每次 Codex 会话开始时载入直白文风约束与长文写作契约，并按需审阅中文或英文稿件。",
     "developerName": "pseudonymzjt",
     "category": "Productivity",
     "capabilities": ["Read"],

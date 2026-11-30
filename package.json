@@ -1,7 +1,7 @@
 {
   "name": "dsh-direct-human-style",
   "version": "0.2.0",
-  "description": "Always-on prose contract for DeepSeek Harness: one system-prompt section that strips GPT and DeepSeek filler from every reply, plus humanize_check and humanize_rules tools. · DSH 直白文风插件：常驻系统提示词，去掉 GPT 与 DeepSeek 腔调，附扫描与清单查询工具。",
+  "description": "Always-on prose contract for DeepSeek Harness: two system-prompt sections — general style plus a condensed long-form writing standard — and humanize_check, humanize_rules, writing_rules tools. · DSH 直白文风插件：常驻通用文风与长文写作契约，附扫描、清单与规则全文工具。",
   "type": "module",
   "main": "index.js",
   "exports": {

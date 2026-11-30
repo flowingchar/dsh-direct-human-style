@@ -6,6 +6,7 @@
 import { analyze } from './analyze.js'
 import { lookup, PARTS } from './rules.js'
 import { WRITING_PARTS, writingLookup } from './writing.js'
+import { STYLE_PROMPT, WRITING_PROMPT } from './prompt.js'
 
 const polluted = `值得注意的是，这是一个很好的问题。随着人工智能技术的不断发展，我们的产品全方位赋能业务。
 
@@ -54,6 +55,9 @@ if (!en.groups['English']) problems.push('english rules did not fire')
 for (const part of PARTS) if (!lookup(part)) problems.push(`missing rules part ${part}`)
 for (const part of WRITING_PARTS) if (!writingLookup(part)) problems.push(`missing writing part ${part}`)
 if (writingLookup('all').length < 15000) problems.push('writing rules text looks truncated')
+if (STYLE_PROMPT.length < 1000) problems.push('style prompt looks truncated')
+if (WRITING_PROMPT.length < 400) problems.push('resident writing contract looks truncated')
+if (!STYLE_PROMPT.includes('writing_rules')) problems.push('style prompt lost its writing_rules pointer')
 
 console.log('\nproblems:', problems.length === 0 ? 'none' : problems)
 process.exitCode = problems.length === 0 ? 0 : 1

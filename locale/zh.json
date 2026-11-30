@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "直白文风 Direct Human Style",
-    "description": "常驻系统提示词，去掉 GPT 与 DeepSeek 腔调：铺垫、免责、对仗、客服腔。附 humanize_check 扫描、humanize_rules 清单与 writing_rules 长文写作规则。"
+    "description": "常驻系统提示词，去掉 GPT 与 DeepSeek 腔调：铺垫、免责、对仗、客服腔；并常驻长文写作契约，管功能词、逗号、对举、防御句。附 humanize_check 扫描、humanize_rules 清单与 writing_rules 全文。"
   }
 }
