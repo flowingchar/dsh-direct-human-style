@@ -120,7 +120,11 @@ node selftest.mjs
 - A–F 31 个检查点来自 [Humanizer-zh](https://github.com/op7418/Humanizer-zh)（MIT，Copyright (c) 2026 歸藏），本插件把它的编辑逻辑提炼成常驻契约。
 - GPT 腔调清单依据 [Wikipedia:Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing)。
 - DeepSeek 与中文腔调清单依据 [中文维基：AI生成文的特征](https://zh.wikipedia.org/wiki/Wikipedia:AI%E7%94%9F%E6%88%90%E6%96%87%E7%9A%84%E7%89%B9%E5%BE%B5)，并参考中文写作社区对「AI 味」的归纳。
-- 长篇写作规则来自 [starx237/readable-ai-writing](https://github.com/starx237/readable-ai-writing)（CC BY 4.0，作者 starx237），`writing-rules.zh.md` 为逐字副本，未做改写，只按 `##` 标题切成 `writing.js` 的分节。
+- 长篇写作规则来自 [starx237/readable-ai-writing](https://github.com/starx237/readable-ai-writing)（作者 [@starx237](https://github.com/starx237)，CC BY 4.0），`writing-rules.zh.md` 为逐字副本，未做改写，只按 `##` 标题切成 `writing.js` 的分节。
+
+## 致谢
+
+感谢 [@starx237](https://github.com/starx237) 把《自然语言写作规则》按 CC BY 4.0 开放出来。这套规则原本面向「把全文交给模型、只写一篇」的用法；本插件把它压成常驻契约，并把逐条示例留在 `writing_rules` 里，取舍和错误都算在本插件头上。
 
 ## 实现说明
 

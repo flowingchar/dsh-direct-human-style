@@ -58,7 +58,8 @@ const out = `/**
  * 长篇写作规则（自然语言写作规则），逐字取自 writing-rules.zh.md。
  *
  * Source: https://github.com/starx237/readable-ai-writing
- * Author: starx237 — License: CC BY 4.0 (see LICENSE-CC-BY-4.0.txt)
+ * Author: @starx237 — https://github.com/starx237
+ * License: CC BY 4.0 (see LICENSE-CC-BY-4.0.txt)
  * Unmodified copy; only the export wrapping is generated.
  *
  * Do not edit by hand: run \`node scripts/build-writing.mjs\` after replacing
