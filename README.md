@@ -61,7 +61,7 @@ dsh plugin --profile desktop add "link:D:\path\to\dsh-direct-human-style"
 公开插件目录不允许包含 lifecycle hooks，所以目录里的一键安装无法复现每轮常驻约束；它最多提供按需使用的写作 skill。GitHub 本地 marketplace 可以分发完整的 Codex 功能，包括审稿 skill、扫描命令和用户级 SessionStart hook。Marketplace 文件位于 `.claude-plugin/marketplace.json`，插件本体位于 `codex-plugin/`。
 
 ```bash
-codex plugin marketplace add https://github.com/flowingchar/dsh-direct-human-style.git
+codex plugin marketplace add https://github.com/pseudonymzjt/dsh-direct-human-style.git
 codex plugin add direct-human-style --marketplace direct-human-style
 node ~/.codex/plugins/cache/direct-human-style/direct-human-style/0.2.0/scripts/install-hook.mjs
 ```
